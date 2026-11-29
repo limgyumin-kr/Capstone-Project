@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>굴착 정전 방지 플랫폼 · 디오라마 시안</title>
+<style>
+:root{
+  --text-primary:#1F1F1E;--text-secondary:#5F5E5A;
+  --bg-neutral:#F1EFE8;--bg-accent:#E6F1FB;--text-accent:#185FA5;--border-accent:#85B7EB;
+  --bg-danger:#FCEBEB;--text-danger:#A32D2D;--bg-success:#EAF3DE;--text-success:#3B6D11;
+  --border-strong:rgba(0,0,0,.24);--radius:8px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#FFFFFF;color:var(--text-primary);font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+main{max-width:1100px;margin:0 auto;padding:32px 24px 40px}
+h1{font-size:26px;font-weight:700;margin:0 0 6px}
+.sub{font-size:15px;color:var(--text-secondary);margin:0 0 20px}
+.btns{display:flex;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+.btns button{font:inherit;font-size:16px;color:var(--text-primary);background:#fff;border:1px solid var(--border-strong);border-radius:var(--radius);padding:9px 16px;cursor:pointer}
+.btns button:hover{background:#F7F7F5}
+svg .ts{font-size:12px;fill:var(--text-secondary)}
+svg .leader{stroke:#9A9893;stroke-width:.6;stroke-dasharray:3 3;fill:none}
+#msg{margin-top:10px;padding:12px 14px;border-radius:var(--radius);font-size:16px;line-height:1.6}
+.hint{font-size:13px;color:var(--text-secondary);margin-top:16px}
+@media (prefers-reduced-motion: no-preference){.blink{animation:bk 1s steps(2) infinite}}
+@keyframes bk{50%{opacity:.15}}
+</style>
+</head>
+<body>
+<main>
+<h1>ㄱ자 도시 디오라마 시안</h1>
+<p class="sub">윗면은 건물 불빛으로 정전 여부를, 앞면 단면은 굴착 깊이와 케이블 위치를 보여줍니다.</p>
+<div class="btns">
+<button id="b0" onclick="setScene(0)">평상시</button>
+<button id="b1" onclick="setScene(1)">① 문제: 플랫폼 없음</button>
+<button id="b2" onclick="setScene(2)">② 해결: 플랫폼 있음</button>
+</div>
+<svg width="100%" viewBox="0 0 680 400" role="img"><title>ㄱ자 도시 디오라마</title><desc>윗면에는 건물과 자동 개폐기, 앞면 단면에는 0.8m 깊이 광케이블과 1.2m 깊이 전력 케이블이 있음</desc>
+<polygon points="60,150 540,150 620,90 140,90" fill="#B4B2A9"/>
+<polygon points="60,150 540,150 556,138 76,138" fill="#5F5E5A"/>
+<line x1="80" y1="144" x2="536" y2="144" stroke="#F1EFE8" stroke-width="1" stroke-dasharray="8 6"/>
+<g id="bld"></g>
+<g id="exc"></g>
+<rect x="60" y="150" width="480" height="190" fill="#C9A97A"/>
+<rect x="60" y="150" width="480" height="40" fill="#B08D5E"/>
+<line x1="60" y1="190" x2="540" y2="190" stroke="#8F6E45" stroke-width=".5"/>
+<g id="pit"></g>
+<g id="cab"></g>
+<line x1="60" y1="150" x2="540" y2="150" stroke="#444441" stroke-width="1"/>
+<text class="ts" x="54" y="154" text-anchor="end">0m</text>
+<text class="ts" x="54" y="234" text-anchor="end">0.8m</text>
+<text class="ts" x="54" y="274" text-anchor="end">1.2m</text>
+<line class="leader" x1="540" y1="230" x2="562" y2="230"/><text class="ts" x="566" y="226">전력통신</text><text class="ts" x="566" y="241">광케이블 (조연)</text>
+<line class="leader" x1="540" y1="270" x2="562" y2="270"/><text class="ts" x="566" y="266">전력 케이블</text><text class="ts" x="566" y="281">(주연)</text>
+<text class="ts" x="566" y="170">앞면</text><text class="ts" x="566" y="186">지하 단면</text>
+<text class="ts" x="566" y="104">윗면</text><text class="ts" x="566" y="120">도시</text>
+<text class="ts" x="300" y="370" text-anchor="middle" id="cap"></text>
+</svg>
+<div id="msg"></div>
+<p class="hint">0.8m·1.2m 깊이와 건물 배치는 시연용 가정값입니다.</p>
+</main>
+<script>
+const B=[['아파트',100,40,80,0],['병원',320,50,60,1],['학교',390,50,40,1],['주택',456,30,28,1],['KDN 감시센터',505,46,34,2]];
+function win(x,w,h,on,emerg){let s='';for(let yy=128-h+8;yy<124;yy+=12)for(let xx=x+5;xx<x+w-6;xx+=10)s+=`<rect x="${xx}" y="${yy}" width="5" height="6" fill="${on?'#FAC775':emerg?'#7a3b3b':'#444441'}"/>`;return s}
+function setScene(n){
+[0,1,2].forEach(i=>{const b=document.getElementById('b'+i);b.style.background=i===n?'var(--bg-accent)':'';b.style.color=i===n?'var(--text-accent)':'';b.style.borderColor=i===n?'var(--border-accent)':''});
+const out=n===1;let g='';
+B.forEach(([name,x,w,h,k])=>{const on=k===0||!out;const fill=k===2?'#D3D1C7':'#888780';
+g+=`<rect x="${x}" y="${128-h}" width="${w}" height="${h}" fill="${fill}" stroke="#5F5E5A" stroke-width=".5"/>`+win(x,w,h,on,out&&k===1);
+if(name==='병원')g+=`<rect x="${x+w/2-6}" y="${128-h-14}" width="12" height="4" fill="${out?'#EF9F27':'#E24B4A'}"/><rect x="${x+w/2-2}" y="${128-h-18}" width="4" height="12" fill="${out?'#EF9F27':'#E24B4A'}"/>`;
+if(k===2)g+=`<circle cx="${x+w-8}" cy="${128-h+8}" r="4" fill="${n===2?'#97C459':'#5F5E5A'}" class="${n===2?'blink':''}"/>`;
+g+=`<text class="ts" x="${x+w/2}" y="${128-h-(name==='병원'?24:k===2?22:6)}" text-anchor="middle">${name}</text>`});
+const swc=n===1?'#5F5E5A':'#97C459';
+g+=`<rect x="200" y="110" width="20" height="18" fill="#D3D1C7" stroke="#5F5E5A" stroke-width=".5"/><circle cx="210" cy="117" r="3.5" fill="${swc}" class="${n===1?'blink':''}"/><text class="ts" x="210" y="102" text-anchor="middle">자동 개폐기</text>`;
+if(n===1)g+=`<text class="ts" x="210" y="88" text-anchor="middle" style="fill:var(--text-danger)">통신 두절</text>`;
+document.getElementById('bld').innerHTML=g;
+const d=n===1?282:n===2?212:0;
+document.getElementById('exc').innerHTML=`<rect x="232" y="120" width="34" height="16" rx="2" fill="#EF9F27"/><rect x="236" y="108" width="14" height="12" fill="#BA7517"/><path d="M266 124 L290 108 L300 132" stroke="#BA7517" stroke-width="4" fill="none"/>`+(n===2?`<circle cx="243" cy="104" r="4" fill="#E24B4A" class="blink"/>`:'');
+let p='';if(d){p=`<polygon points="236,150 284,150 280,${d} 240,${d}" fill="#5c4630"/>`;if(n===2)p+=`<rect x="240" y="${d}" width="40" height="${266-d}" fill="none" stroke="#FAC775" stroke-width="1.5" stroke-dasharray="4 3"/><text class="ts" x="296" y="212">0.8m 아래 수작업</text>`}
+document.getElementById('pit').innerHTML=p;
+let c='';
+if(n===1){c+=`<line x1="60" y1="230" x2="238" y2="230" stroke="#1D9E75" stroke-width="3"/><line x1="282" y1="230" x2="540" y2="230" stroke="#2C5F50" stroke-width="3"/>`;
+c+=`<line x1="60" y1="270" x2="238" y2="270" stroke="#E24B4A" stroke-width="7"/><line x1="282" y1="270" x2="540" y2="270" stroke="#7a3b3b" stroke-width="7"/><path d="M252 262 L258 272 L254 272 L262 284" stroke="#FAC775" stroke-width="2" fill="none" class="blink"/>`}
+else{c+=`<line x1="60" y1="230" x2="540" y2="230" stroke="#1D9E75" stroke-width="3"/><line x1="60" y1="270" x2="540" y2="270" stroke="#E24B4A" stroke-width="7"/>`;
+if(n===2)c+=`<line x1="200" y1="270" x2="320" y2="270" stroke="#F7C1C1" stroke-width="12" stroke-opacity=".8" class="blink"/><line x1="200" y1="230" x2="320" y2="230" stroke="#9FE1CB" stroke-width="7" stroke-opacity=".8" class="blink"/>`}
+document.getElementById('cab').innerHTML=c;
+document.getElementById('cap').textContent=['평상시: 모든 건물에 불이 켜져 있어요','미신고 굴착이 광케이블과 전력 케이블을 끊었어요','경보로 굴착을 멈추고 0.8m 아래는 수작업으로 파요'][n];
+const m=document.getElementById('msg');
+m.style.background=n===1?'var(--bg-danger)':n===2?'var(--bg-success)':'var(--bg-neutral)';m.style.color=n===1?'var(--text-danger)':n===2?'var(--text-success)':'var(--text-secondary)';
+m.innerHTML=['굴착기가 도로에 도착했어요. 버튼을 눌러 두 장면을 비교해 보세요.','<b>문제</b>: 미신고 굴착 → 전력 케이블 단선 → 병원·학교·주택 정전 (병원은 비상등). 광케이블도 끊겨 자동 개폐기가 통신 두절 → 원격으로 고장 구간을 분리하지 못해 복구가 늦어져요.','<b>해결</b>: 플랫폼 경보 → 두 케이블 구간 LED와 굴착기 경광등 깜빡임 → 굴착 중단·수작업 → KDN 감시센터에 위험 구역 전송 → 정전 없음, 개폐기 정상'][n]}
+setScene(0);
+</script>
+</body>
+</html>
